@@ -1,0 +1,203 @@
+<section class="form-container" aria-labelledby="titulo-actualizacion">
+  <nav class="breadcrumb" aria-label="Navegación">
+    <a routerLink="/" class="back-link">&larr; Volver a la cartera</a>
+  </nav>
+
+  @if (cargando()) {
+    <div class="estado-panel" role="status" aria-busy="true">
+      <p>Cargando información de la póliza...</p>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="estado-panel estado-error" role="alert">
+      <p>{{ errorCarga() }}</p>
+      <a routerLink="/" class="btn-secundario">Regresar a la cartera</a>
+    </div>
+  } @else if (poliza(); as p) {
+    <div class="resumen-poliza" aria-labelledby="titulo-actualizacion">
+      <h2 id="titulo-actualizacion">Actualizar datos del tomador</h2>
+      <dl class="poliza-datos">
+        <div>
+          <dt>Póliza</dt>
+          <dd>{{ p.numero }}</dd>
+        </div>
+        <div>
+          <dt>Placa</dt>
+          <dd>{{ p.placa }}</dd>
+        </div>
+        <div>
+          <dt>Vehículo</dt>
+          <dd>{{ p.vehiculo.marca }} {{ p.vehiculo.linea }} ({{ p.vehiculo.modelo }})</dd>
+        </div>
+        <div>
+          <dt>Tomador</dt>
+          <dd>{{ p.tomador.nombre }} ({{ p.tomador.tipoDocumento }} {{ p.tomador.documentoEnmascarado }})</dd>
+        </div>
+        <div>
+          <dt>Cuenta actual de devolución</dt>
+          <dd>
+            @if (p.tomador.cuentaDevolucion; as cuenta) {
+              {{ nombreBancoActual() }} · {{ cuenta.tipo }} · {{ cuenta.numeroEnmascarado }}
+            } @else {
+              Sin cuenta registrada
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    @if (mensajeExito()) {
+      <div class="alerta alerta-exito" role="status" aria-live="polite">
+        {{ mensajeExito() }}
+      </div>
+    }
+
+    @if (errorGuardado()) {
+      <div class="alerta alerta-error" role="alert">
+        {{ errorGuardado() }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="tomador-form">
+      <fieldset class="grupo-campos">
+        <legend>Datos de contacto</legend>
+
+        <div class="campo">
+          <label for="correo">Correo electrónico <span aria-hidden="true">*</span></label>
+          <input
+            id="correo"
+            type="email"
+            formControlName="correo"
+            autocomplete="email"
+            [attr.aria-invalid]="mostrarError('correo')"
+            aria-describedby="correo-ayuda correo-error"
+          />
+          <p id="correo-ayuda" class="ayuda">Ejemplo: compras&#64;empresa.com</p>
+          @if (mensajeErrorCampo('correo'); as errCorreo) {
+            <p id="correo-error" class="error-campo" role="alert">{{ errCorreo }}</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="celular">Celular (Colombia) <span aria-hidden="true">*</span></label>
+          <input
+            id="celular"
+            type="tel"
+            inputmode="numeric"
+            formControlName="celular"
+            autocomplete="tel-national"
+            [attr.aria-invalid]="mostrarError('celular')"
+            aria-describedby="celular-ayuda celular-error"
+          />
+          <p id="celular-ayuda" class="ayuda">10 dígitos iniciando por 3 (sin +57 ni espacios).</p>
+          @if (mensajeErrorCampo('celular'); as errCelular) {
+            <p id="celular-error" class="error-campo" role="alert">{{ errCelular }}</p>
+          }
+        </div>
+
+        <div class="campo-checkbox">
+          <input
+            id="autorizaWhatsapp"
+            type="checkbox"
+            formControlName="autorizaWhatsapp"
+          />
+          <label for="autorizaWhatsapp">
+            El tomador autoriza contacto por WhatsApp para gestión de renovación
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo-campos">
+        <legend>Cuenta de devolución</legend>
+
+        <div class="campo-checkbox">
+          <input
+            id="tieneCuentaDevolucion"
+            type="checkbox"
+            formControlName="tieneCuentaDevolucion"
+          />
+          <label for="tieneCuentaDevolucion">
+            Registrar o cambiar cuenta bancaria de devolución (desmarcar para dejarla sin cuenta)
+          </label>
+        </div>
+
+        @if (form.controls.tieneCuentaDevolucion.value) {
+          <div class="campo">
+            <label for="codigoBanco">Banco <span aria-hidden="true">*</span></label>
+            <select
+              id="codigoBanco"
+              formControlName="codigoBanco"
+              [attr.aria-invalid]="mostrarError('codigoBanco')"
+              aria-describedby="banco-error"
+            >
+              <option value="">Selecciona un banco</option>
+              @for (banco of bancos; track banco.codigo) {
+                <option [value]="banco.codigo">{{ banco.nombre }}</option>
+              }
+            </select>
+            @if (mensajeErrorCampo('codigoBanco'); as errBanco) {
+              <p id="banco-error" class="error-campo" role="alert">{{ errBanco }}</p>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="tipoCuenta">Tipo de cuenta <span aria-hidden="true">*</span></label>
+            <select id="tipoCuenta" formControlName="tipoCuenta">
+              <option value="AHORROS">Ahorros</option>
+              <option value="CORRIENTE">Corriente</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="numeroCuenta">Número de cuenta <span aria-hidden="true">*</span></label>
+            <input
+              id="numeroCuenta"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="numeroCuenta"
+              [attr.aria-invalid]="mostrarError('numeroCuenta')"
+              aria-describedby="cuenta-ayuda cuenta-error"
+            />
+            <p id="cuenta-ayuda" class="ayuda">
+              Entre 6 y 17 dígitos. Se oculta por seguridad y no se mostrará tras guardar.
+            </p>
+            @if (mensajeErrorCampo('numeroCuenta'); as errCuenta) {
+              <p id="cuenta-error" class="error-campo" role="alert">{{ errCuenta }}</p>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="confirmarNumeroCuenta">
+              Confirmar número de cuenta <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="confirmarNumeroCuenta"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="confirmarNumeroCuenta"
+              [attr.aria-invalid]="
+                mostrarError('confirmarNumeroCuenta') || form.hasError('cuentasNoCoinciden')
+              "
+              aria-describedby="confirmar-error"
+            />
+            @if (mensajeErrorCampo('confirmarNumeroCuenta'); as errConfirmar) {
+              <p id="confirmar-error" class="error-campo" role="alert">{{ errConfirmar }}</p>
+            }
+          </div>
+        }
+      </fieldset>
+
+      <div class="acciones-form">
+        <a routerLink="/" class="btn-secundario">Cancelar</a>
+        <button type="submit" class="btn-primario" [disabled]="guardando()">
+          @if (guardando()) {
+            Guardando...
+          } @else {
+            Guardar cambios
+          }
+        </button>
+      </div>
+    </form>
+  }
+</section>

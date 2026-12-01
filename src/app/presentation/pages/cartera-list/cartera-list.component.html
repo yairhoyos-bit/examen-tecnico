@@ -1,0 +1,121 @@
+<section class="cartera-container" aria-labelledby="cartera-titulo">
+  <div class="cartera-toolbar">
+    <div>
+      <h2 id="cartera-titulo">Cartera de renovación</h2>
+      <p class="cartera-resumen" aria-live="polite">
+        @if (!cargandoInicial() && !errorMensaje()) {
+          {{ totalRegistros().toLocaleString('es-CO') }} pólizas encontradas (ordenadas por
+          vencimiento más próximo)
+        } @else if (cargandoInicial()) {
+          Consultando cartera...
+        }
+      </p>
+    </div>
+
+    <div class="cartera-filtros">
+      <div class="campo-filtro">
+        <label for="buscar-poliza">Buscar por placa o documento</label>
+        <input
+          id="buscar-poliza"
+          type="search"
+          [value]="busquedaTexto()"
+          (input)="alCambiarBusqueda($any($event.target).value)"
+          placeholder="Ej. KJT482 o 9001234417"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="campo-filtro">
+        <label for="filtro-estado">Estado de renovación</label>
+        <select
+          id="filtro-estado"
+          [value]="estadoFiltro()"
+          (change)="alCambiarEstado($any($event.target).value)"
+        >
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="CONTACTADO">Contactado</option>
+          <option value="RENOVADA">Renovada</option>
+          <option value="NO_RENUEVA">No renueva</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (cargandoInicial()) {
+    <div class="estado-panel" role="status" aria-busy="true">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Cargando pólizas de la agencia Norte...</p>
+    </div>
+  } @else if (errorMensaje()) {
+    <div class="estado-panel estado-error" role="alert">
+      <p>{{ errorMensaje() }}</p>
+      <button type="button" class="btn-reintentar" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (filas().length === 0) {
+    <div class="estado-panel" role="status">
+      <p>No se encontraron pólizas con los filtros actuales.</p>
+      @if (busquedaTexto() || estadoFiltro()) {
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="alCambiarBusqueda(''); alCambiarEstado('')"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="tabla-encabezado" role="row" aria-hidden="true">
+      <span>Placa</span>
+      <span>Tomador</span>
+      <span>Fin vigencia</span>
+      <span>Días</span>
+      <span>Estado</span>
+    </div>
+
+    <div
+      #viewportRef
+      class="lista-viewport"
+      role="list"
+      aria-label="Listado de pólizas por renovar"
+      (scroll)="alHacerScroll($event)"
+    >
+      <div class="lista-espaciador" [style.height.px]="alturaTotalPx()">
+        <div
+          class="lista-ventana"
+          [style.transform]="'translateY(' + rangoVisible().offsetY + 'px)'"
+        >
+          @for (fila of rangoVisible().items; track fila.numero) {
+            <button
+              type="button"
+              role="listitem"
+              class="poliza-fila"
+              [style.height.px]="alturaFilaPx"
+              (click)="abrirFormularioTomador(fila.numero)"
+            >
+              <span class="col-placa">{{ fila.placa }}</span>
+              <span class="col-tomador" [title]="fila.nombreTomador">{{ fila.nombreTomador }}</span>
+              <span class="col-fecha">{{ fila.fechaFinVigencia }}</span>
+              <span
+                class="col-dias"
+                [class.dias-urgente]="fila.diasParaFinVigencia <= 3"
+              >
+                {{ etiquetaDias(fila.diasParaFinVigencia) }}
+              </span>
+              <span class="col-estado">
+                <span class="badge-estado" [attr.data-estado]="fila.estadoRenovacion">
+                  {{ etiquetaEstado(fila.estadoRenovacion) }}
+                </span>
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (cargandoMas()) {
+      <p class="cargando-mas" role="status" aria-live="polite">Cargando más pólizas...</p>
+    }
+  }
+</section>

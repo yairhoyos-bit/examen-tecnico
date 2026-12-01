@@ -1,0 +1,254 @@
+.cartera-container {
+  max-width: 1120px;
+  margin: 1.25rem auto;
+  padding: 0 1rem;
+}
+
+.cartera-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cartera-toolbar h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #0f172a;
+}
+
+.cartera-resumen {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.cartera-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.campo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo-filtro label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.campo-filtro input,
+.campo-filtro select {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  min-width: 14rem;
+}
+
+.campo-filtro input:focus-visible,
+.campo-filtro select:focus-visible {
+  outline: 3px solid #1d6fa5;
+  outline-offset: 1px;
+}
+
+.tabla-encabezado {
+  display: grid;
+  grid-template-columns: 96px 1fr 120px 100px 130px;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background-color: #e2e8f0;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.lista-viewport {
+  height: 62vh;
+  min-height: 360px;
+  max-height: 640px;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background-color: #ffffff;
+  contain: strict;
+}
+
+.lista-espaciador {
+  position: relative;
+  width: 100%;
+}
+
+.lista-ventana {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+
+.poliza-fila {
+  display: grid;
+  grid-template-columns: 96px 1fr 120px 100px 130px;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0 1rem;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.poliza-fila:hover {
+  background-color: #f1f5f9;
+}
+
+.poliza-fila:focus-visible {
+  outline: 3px solid #1d6fa5;
+  outline-offset: -3px;
+  background-color: #eff6ff;
+}
+
+.col-placa {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: #0f2942;
+}
+
+.col-tomador {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-dias {
+  font-weight: 600;
+  color: #334155;
+}
+
+.dias-urgente {
+  color: #b91c1c;
+}
+
+.badge-estado {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.badge-estado[data-estado='PENDIENTE'] {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-estado[data-estado='CONTACTADO'] {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-estado[data-estado='RENOVADA'] {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-estado[data-estado='NO_RENUEVA'] {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.estado-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  text-align: center;
+  color: #334155;
+}
+
+.estado-error {
+  border-color: #fca5a5;
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #cbd5e1;
+  border-top-color: #0f4c81;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-reintentar,
+.btn-secundario {
+  padding: 0.55rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reintentar {
+  background-color: #991b1b;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: #0f2942;
+  border: 1px solid #94a3b8;
+}
+
+.cargando-mas {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #475569;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 720px) {
+  .tabla-encabezado {
+    display: none;
+  }
+
+  .poliza-fila {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .col-fecha {
+    display: none;
+  }
+}
